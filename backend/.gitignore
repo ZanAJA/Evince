@@ -1,0 +1,13 @@
+# Runtime data — SQLite stores, journals, and uploaded wordlists are not source.
+data/*.db
+data/*.db-journal
+data/*.sqlite
+data/uploads/
+sqltest.db*
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/

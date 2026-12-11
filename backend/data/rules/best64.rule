@@ -1,0 +1,51 @@
+# Subset of Hashcat best64.rule — one transform per line.
+# Tokens (subset):
+#   :              do nothing (try the word as-is)
+#   l              lowercase
+#   u              uppercase
+#   c              capitalize first letter
+#   C              capitalize first, lowercase rest
+#   r              reverse
+#   d              duplicate
+#   $X             append literal char X
+#   ^X             prepend literal char X
+#   sXY            swap all X with Y
+#   tN             toggle case at position N
+:
+l
+u
+c
+C
+r
+d
+$1
+$2
+$3
+$0
+$!
+$.
+$@
+$#
+^1
+^2
+^!
+^@
+$1$2$3
+$1$2
+$0$0
+$9$9
+$1$!
+$!$!
+$1$2$3$4
+$1$2$3$4$5
+sa@
+se3
+si1
+so0
+ss$
+sl1
+$1$9$8$8
+$1$9$9$9
+$2$0$0$0
+$2$0$2$3
+$2$0$2$4

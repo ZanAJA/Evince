@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Evince — Hero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist+Mono:wght@400;500&family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0a0b;
+    --ink:#f4f1ea;
+    --ink-dim:rgba(244,241,234,.62);
+    --ink-faint:rgba(244,241,234,.38);
+    --line:rgba(244,241,234,.14);
+    --accent:#e8c184; /* warm champagne */
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:var(--bg);color:var(--ink);font-family:'Geist',ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+  a{color:inherit;text-decoration:none}
+
+  .hero{position:relative;height:100vh;width:100vw;overflow:hidden;isolation:isolate}
+
+  /* Background video */
+  .hero video{
+    position:absolute;inset:0;width:100%;height:100%;
+    object-fit:cover;z-index:0;
+    filter:saturate(.85) contrast(1.05) brightness(.78);
+  }
+  /* Fallback backdrop in case the video fails to load (e.g. sandbox/referrer) */
+  .fallback{
+    position:absolute;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(80% 60% at 70% 35%, rgba(232,193,132,.18), rgba(10,10,11,0) 55%),
+      radial-gradient(60% 50% at 20% 80%, rgba(120,90,60,.22), rgba(10,10,11,0) 60%),
+      linear-gradient(180deg,#101015 0%, #07070a 100%);
+  }
+
+  /* Layered overlays for cinematic depth */
+  .veil-vert{
+    position:absolute;inset:0;z-index:1;pointer-events:none;
+    background:
+      linear-gradient(180deg, rgba(10,10,11,.55) 0%, rgba(10,10,11,0) 18%, rgba(10,10,11,0) 55%, rgba(10,10,11,.85) 100%);
+  }
+  .veil-horiz{
+    position:absolute;inset:0;z-index:1;pointer-events:none;
+    background:
+      radial-gradient(120% 70% at 20% 50%, rgba(10,10,11,.55), rgba(10,10,11,0) 60%),
+      linear-gradient(90deg, rgba(10,10,11,.35) 0%, rgba(10,10,11,0) 35%);
+  }
+  .grain{
+    position:absolute;inset:0;z-index:2;pointer-events:none;opacity:.10;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.5 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  }
+
+  /* Content scaffold */
+  .shell{
+    position:relative;z-index:3;height:100%;
+    display:grid;grid-template-rows:auto 1fr auto;
+    padding:28px 44px 30px;
+  }
+
+  /* Top bar */
+  .top{display:flex;align-items:center;justify-content:space-between;gap:24px}
+  .mark{display:flex;align-items:center;gap:10px;font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink)}
+  .mark .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px rgba(232,193,132,.7)}
+  nav.menu{display:flex;gap:34px;font-size:13px;color:var(--ink-dim);font-weight:400}
+  nav.menu a{position:relative;transition:color .25s ease}
+  nav.menu a:hover{color:var(--ink)}
+  nav.menu a.active{color:var(--ink)}
+  nav.menu a.active::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:1px;background:var(--accent)}
+  .top-right{display:flex;align-items:center;gap:22px}
+  .meta{font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:var(--ink-faint);letter-spacing:.14em;text-transform:uppercase}
+  .cta-sm{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);border:1px solid var(--line);padding:9px 16px;border-radius:999px;font-family:'Geist Mono',ui-monospace,monospace;transition:all .25s ease}
+  .cta-sm:hover{background:var(--ink);color:#0a0a0b;border-color:var(--ink)}
+
+  /* Center stage */
+  .stage{
+    align-self:end;
+    display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:60px;
+    padding-bottom:18px;
+  }
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:12px;
+    font-family:'Geist Mono',ui-monospace,monospace;
+    font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--ink-dim);
+    margin-bottom:30px;
+  }
+  .eyebrow .bar{display:inline-block;width:36px;height:1px;background:var(--accent)}
+  h1.title{
+    font-family:'Instrument Serif',serif;font-weight:400;
+    font-size:clamp(64px, 11vw, 168px);
+    line-height:.92;letter-spacing:-.02em;
+    color:var(--ink);
+    text-wrap:balance;
+    max-width:14ch;
+  }
+  h1.title em{font-style:italic;color:var(--accent);font-weight:400}
+  .sub{
+    margin-top:28px;max-width:46ch;
+    color:var(--ink-dim);font-size:16px;line-height:1.55;font-weight:300;
+  }
+
+  .actions{display:flex;align-items:center;gap:18px;margin-top:38px}
+  .btn-primary{
+    display:inline-flex;align-items:center;gap:14px;
+    padding:16px 22px 16px 26px;border-radius:999px;
+    background:var(--ink);color:#0a0a0b;font-size:13px;font-weight:500;letter-spacing:.02em;
+    transition:transform .25s ease, background .25s ease;
+  }
+  .btn-primary:hover{transform:translateY(-1px);background:var(--accent)}
+  .btn-primary .arr{
+    width:30px;height:30px;border-radius:50%;background:#0a0a0b;color:var(--ink);
+    display:inline-flex;align-items:center;justify-content:center;font-size:14px;
+  }
+  .btn-ghost{
+    display:inline-flex;align-items:center;gap:10px;
+    font-size:13px;color:var(--ink);font-weight:400;letter-spacing:.02em;
+    padding:16px 4px;border-bottom:1px solid var(--line);
+    transition:border-color .25s ease;
+  }
+  .btn-ghost:hover{border-color:var(--ink)}
+  .btn-ghost .play{
+    width:22px;height:22px;border:1px solid var(--ink-faint);border-radius:50%;
+    display:inline-flex;align-items:center;justify-content:center;
+  }
+  .btn-ghost .play::before{content:"";border-left:5px solid var(--ink);border-top:3.5px solid transparent;border-bottom:3.5px solid transparent;margin-left:2px}
+
+  /* Right column stat card */
+  .stat{
+    display:flex;flex-direction:column;gap:14px;
+    width:280px;
+    padding:22px 22px 22px;
+    border:1px solid var(--line);
+    border-radius:14px;
+    background:linear-gradient(180deg, rgba(244,241,234,.05), rgba(244,241,234,.015));
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+  }
+  .stat .label{font-family:'Geist Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-faint);display:flex;justify-content:space-between;align-items:center}
+  .stat .label span.tag{color:var(--accent);letter-spacing:.18em}
+  .stat .quote{font-family:'Instrument Serif',serif;font-size:24px;line-height:1.18;letter-spacing:-.01em;color:var(--ink);font-style:italic}
+  .stat .who{display:flex;align-items:center;gap:10px;margin-top:4px;font-size:12px;color:var(--ink-dim)}
+  .stat .who .av{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#e8c184,#7a5a30);border:1px solid rgba(255,255,255,.15)}
+
+  /* Bottom rail */
+  .rail{
+    display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:32px;
+    padding-top:24px;border-top:1px solid var(--line);
+  }
+  .rail .col{display:flex;flex-direction:column;gap:6px}
+  .rail .k{font-family:'Geist Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-faint)}
+  .rail .v{font-size:13px;color:var(--ink-dim);font-weight:300;max-width:34ch}
+  .rail .center{text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+  .scroll{display:inline-flex;flex-direction:column;align-items:center;gap:10px;font-family:'Geist Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--ink-faint)}
+  .scroll .line{width:1px;height:30px;background:linear-gradient(180deg,var(--ink-faint),transparent);position:relative;overflow:hidden}
+  .scroll .line::after{content:"";position:absolute;top:-30px;left:0;width:1px;height:30px;background:var(--accent);animation:slide 2.4s ease-in-out infinite}
+  @keyframes slide{
+    0%{transform:translateY(0)}
+    60%{transform:translateY(60px)}
+    100%{transform:translateY(60px);opacity:0}
+  }
+  .rail .right{text-align:right;align-items:flex-end}
+  .rail .right .v{text-align:right}
+
+  /* Side index */
+  .side-index{
+    position:absolute;left:18px;top:50%;transform:translateY(-50%);
+    z-index:3;display:flex;flex-direction:column;gap:14px;
+    font-family:'Geist Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.22em;color:var(--ink-faint);
+    writing-mode:vertical-rl;text-orientation:mixed;text-transform:uppercase;
+  }
+  .side-index .num{color:var(--ink)}
+  .side-index::before{content:"";display:block;height:36px;width:1px;background:var(--line);margin:0 auto 4px}
+
+  /* Right vertical badge */
+  .side-badge{
+    position:absolute;right:18px;top:50%;transform:translateY(-50%);
+    z-index:3;
+    writing-mode:vertical-rl;text-orientation:mixed;
+    font-family:'Geist Mono',ui-monospace,monospace;font-size:10px;letter-spacing:.32em;color:var(--ink-faint);text-transform:uppercase;
+  }
+
+  /* Tiny corner brackets for cinematic framing */
+  .bracket{position:absolute;width:18px;height:18px;border:1px solid var(--ink-faint);z-index:3;opacity:.55}
+  .bracket.tl{top:14px;left:14px;border-right:none;border-bottom:none}
+  .bracket.tr{top:14px;right:14px;border-left:none;border-bottom:none}
+  .bracket.bl{bottom:14px;left:14px;border-right:none;border-top:none}
+  .bracket.br{bottom:14px;right:14px;border-left:none;border-top:none}
+
+  @media (max-width: 900px){
+    .shell{padding:20px 22px 22px}
+    nav.menu, .top-right .meta{display:none}
+    .stage{grid-template-columns:1fr}
+    .stat{width:100%;max-width:380px}
+    .rail{grid-template-columns:1fr;text-align:left;gap:18px}
+    .rail .right{align-items:flex-start;text-align:left}
+    .rail .right .v{text-align:left}
+    .side-index,.side-badge{display:none}
+  }
+</style>
+</head>
+<body>
+  <section class="hero" data-screen-label="01 Hero">
+    <div class="fallback" aria-hidden="true"></div>
+    <video autoplay loop muted playsinline poster="">
+      <source src="https://res.cloudinary.com/dfonotyfb/video/upload/v1775585556/dds3_1_rqhg7x.mp4" type="video/mp4" />
+    </video>
+    <div class="veil-vert"></div>
+    <div class="veil-horiz"></div>
+    <div class="grain"></div>
+
+    <span class="bracket tl"></span>
+    <span class="bracket tr"></span>
+    <span class="bracket bl"></span>
+    <span class="bracket br"></span>
+
+    <div class="side-index" aria-hidden="true">
+      <span class="num">01</span><span>/</span><span>04</span>
+    </div>
+    <div class="side-badge" aria-hidden="true">Reel — Vol. III · MMXXVI</div>
+
+    <div class="shell">
+      <header class="top">
+        <div class="mark"><span class="dot"></span> Evince &nbsp;·&nbsp; Studio</div>
+        <nav class="menu">
+          <a href="#" class="active">Work</a>
+          <a href="#">Studio</a>
+          <a href="#">Process</a>
+          <a href="#">Journal</a>
+          <a href="#">Contact</a>
+        </nav>
+        <div class="top-right">
+          <span class="meta">N 40.71° · W 74.00°</span>
+          <a href="#" class="cta-sm">Book a call</a>
+        </div>
+      </header>
+
+      <div class="stage">
+        <div class="lead">
+          <div class="eyebrow"><span class="bar"></span> Chapter 01 — A Studio for the Quiet Few</div>
+          <h1 class="title">Craft that <em>lingers</em><br/>long after the screen fades.</h1>
+          <p class="sub">Evince is a small studio building cinematic identities and interfaces for founders who refuse the ordinary. We move slowly, on purpose — every frame, every edge, every breath of motion considered.</p>
+          <div class="actions">
+            <a href="#" class="btn-primary">Begin a project <span class="arr">→</span></a>
+            <a href="#" class="btn-ghost"><span class="play"></span> Watch the reel — 02:14</a>
+          </div>
+        </div>
+
+        <aside class="stat" aria-label="Featured note">
+          <div class="label"><span>Field Note · 014</span><span class="tag">Now Playing</span></div>
+          <div class="quote">“They didn't design a website. They directed a film that happened to ship as one.”</div>
+          <div class="who"><span class="av"></span> Mara Voss — Founder, Halcyon Goods</div>
+        </aside>
+      </div>
+
+      <footer class="rail">
+        <div class="col">
+          <span class="k">Currently</span>
+          <span class="v">Accepting two collaborations for Q3 — identity, motion, and the web that carries them.</span>
+        </div>
+        <div class="col center">
+          <span class="scroll"><span class="line"></span> Scroll</span>
+        </div>
+        <div class="col right">
+          <span class="k">Selected · 2026</span>
+          <span class="v">Halcyon · Northwell Atelier · Maison Eight · Vega Type Foundry · Field &amp; Form</span>
+        </div>
+      </footer>
+    </div>
+  </section>
+</body>
+</html>

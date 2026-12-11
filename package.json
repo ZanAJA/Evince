@@ -1,0 +1,19 @@
+{
+  "name": "evince-hash-recovery-ui",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Static Evince hash recovery UI and local backend prototype.",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "start": "npm run dev",
+    "preview": "npm run dev",
+    "build": "node scripts/build.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "check": "node --check scripts/serve.mjs && node --check scripts/backend.mjs && node --check scripts/smoke.mjs && node --check evince.js && npm run smoke",
+    "backend": "node scripts/backend.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.21.5"
+  }
+}
